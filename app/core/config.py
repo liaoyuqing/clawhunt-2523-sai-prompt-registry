@@ -1,4 +1,4 @@
-"""环境变量配置。所有配置项必填，缺失即 ConfigError。"""
+"""环境变量配置。数据库项必填，缺失即 ConfigError；模板目录可由仓库内目录回落。"""
 
 from __future__ import annotations
 
@@ -62,8 +62,7 @@ class Settings:
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
         source = os.environ if env is None else env
         url = _require_postgres(_read(source, REQUIRED_DB_ENV), REQUIRED_DB_ENV)
-        root = Path(_read(source, REQUIRED_PROMPTS_ENV))
-        return cls(database_url=url, prompts_root=root)
+        return cls(database_url=url, prompts_root=prompts_root_from_env(source))
 
 
 @dataclass(frozen=True)

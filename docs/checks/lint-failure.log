@@ -1,5 +1,5 @@
 # lint failure evidence
-# recorded_at_utc: 2026-12-03T14:20:11Z
+# recorded_at_utc: 2026-12-03T14:56:10Z
 # command: python -m app.modules.sai.prompts lint --root <broken-catalog>
 # cwd: C:\tmp\v2523\proj
 # python: 3.11.9

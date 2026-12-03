@@ -97,7 +97,8 @@ SUITES: dict[str, tuple[Step, ...]] = {
         Step("full suite on PostgreSQL 16", "pytest-full.log", ("-m", "pytest", "-q")),
     ),
     "alembic": (
-        Step("alembic upgrade head", "alembic-upgrade.log", ("-m", "alembic", "upgrade", "head")),
+        Step("alembic upgrade head on a fresh empty database", "alembic-upgrade.log",
+             ("tools/capture_migration.py", "--stdout-only")),
         Step("alembic current", "alembic-current.log", ("-m", "alembic", "current")),
     ),
     "lint": (

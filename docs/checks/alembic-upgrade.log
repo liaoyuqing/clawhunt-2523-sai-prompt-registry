@@ -1,12 +1,14 @@
-# alembic upgrade head
-# recorded_at_utc: 2026-12-03T14:19:51Z
-# command: C:\tmp\v2523\.venv\Scripts\python.exe -m alembic upgrade head
+# alembic upgrade head on a fresh empty database
+# recorded_at_utc: 2026-12-03T14:55:51Z
+# command: C:\tmp\v2523\.venv\Scripts\python.exe tools/capture_migration.py --stdout-only
 # cwd: C:\tmp\v2523\proj
 # exit_code: 0
 # python: 3.11.9
 
+--- stdout ---
 
 --- stderr ---
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_create_sai_task, 建立 sai_task 表（招商 AI 提示词调用留痕）。
 

@@ -21,7 +21,7 @@ app/
 prompts/sai/<task_type>/v<n>/{v<n>.md, meta.yaml}   7 类任务 × 1 个版本
 schemas/sai/<语义>.schema.json                     meta.yaml 的 schema_ref 指向
 alembic/                                           迁移 0001_create_sai_task
-tests/                                             54 条用例（其中 8 条标 db）
+tests/                                             55 条用例（其中 8 条标 db）
 tools/                                             collect_evidence / negative_control / check_ac
 docs/checks/                                       真实运行日志
 ```
@@ -64,8 +64,10 @@ export SAI_DATABASE_URL=...        # PowerShell 用 $env:SAI_DATABASE_URL=...
 python -m alembic upgrade head
 ```
 
-预期输出末行：`INFO  [alembic.runtime.migration] Running upgrade  -> 0001_create_sai_task`，
+预期输出末行：`INFO  [alembic.runtime.migration] Running upgrade  -> 0001_create_sai_task, 建立 sai_task 表（招商 AI 提示词调用留痕）。`，
 随后 `python -m alembic current` 打印 `0001_create_sai_task (head)`。
+`python tools/capture_migration.py` 会在一个临时空库上重跑同一条命令，把真实输出写进
+`docs/checks/alembic-upgrade.log`（已迁移的库上不会打印 Running upgrade，故需要空库取证）。
 
 ## 模板体检（AC1 的入口）
 
@@ -114,10 +116,10 @@ with build_session_factory(engine)() as session:
 ## 测试
 
 ```bash
-# 不连库子集（46 条）
+# 不连库子集（47 条）
 python -m pytest -m "not db" -q
 
-# 全量（需真 PostgreSQL 16，54 条）
+# 全量（需真 PostgreSQL 16，55 条）
 python -m pytest -q
 ```
 

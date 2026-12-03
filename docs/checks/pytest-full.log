@@ -1,10 +1,10 @@
 # full suite on PostgreSQL 16
-# recorded_at_utc: 2026-12-03T14:19:50Z
+# recorded_at_utc: 2026-12-03T14:55:48Z
 # command: C:\tmp\v2523\.venv\Scripts\python.exe -m pytest -q
 # cwd: C:\tmp\v2523\proj
 # exit_code: 0
 # python: 3.11.9
 
-......................................................                   [100%]
-54 passed in 12.41s
+.......................................................                  [100%]
+55 passed in 11.21s
 

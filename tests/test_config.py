@@ -31,9 +31,16 @@ def test_missing_database_url_raises_config_error() -> None:
     assert REQUIRED_DB_ENV in str(excinfo.value)
 
 
-def test_missing_prompts_root_raises_config_error() -> None:
+def test_missing_prompts_root_falls_back_to_repo_default() -> None:
+    """模板目录不是数据库配置：未设时回落到仓库内 prompts/sai，而不是拒绝启动。"""
+    settings = Settings.from_env({REQUIRED_DB_ENV: GOOD_URL})
+    assert settings.prompts_root.name == "sai"
+    assert settings.prompts_root.parent.name == "prompts"
+
+
+def test_blank_prompts_root_still_raises() -> None:
     with pytest.raises(ConfigError) as excinfo:
-        Settings.from_env({REQUIRED_DB_ENV: GOOD_URL})
+        Settings.from_env({REQUIRED_DB_ENV: GOOD_URL, REQUIRED_PROMPTS_ENV: "   "})
     assert REQUIRED_PROMPTS_ENV in str(excinfo.value)
 
 
