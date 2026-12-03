@@ -44,6 +44,29 @@ def main() -> int:
         encoding="utf-8", errors="replace", timeout=300,
     )
 
+    # 迁移后立即核对 CHECK 约束真的建出来了（证明 DDL 生效，而不只是"升级成功"）
+    constraint_rows: list[str] = []
+    if proc.returncode == 0:
+        scratch_engine = create_engine(scratch, future=True)
+        try:
+            with scratch_engine.connect() as conn:
+                for name, definition in conn.execute(
+                    text(
+                        "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint "
+                        "WHERE conrelid = 'sai_task'::regclass ORDER BY conname"
+                    )
+                ):
+                    constraint_rows.append(f"{name} :: {definition}")
+                columns = conn.execute(
+                    text(
+                        "SELECT count(*) FROM information_schema.columns "
+                        "WHERE table_name = 'sai_task'"
+                    )
+                ).scalar_one()
+            constraint_rows.append(f"sai_task column_count :: {columns}")
+        finally:
+            scratch_engine.dispose()
+
     engine = create_engine(admin, isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
         conn.execute(text(f'DROP DATABASE IF EXISTS "{SCRATCH_DB}" WITH (FORCE)'))
@@ -64,6 +87,8 @@ def main() -> int:
         proc.stdout.strip(),
         "--- stderr ---",
         proc.stderr.strip(),
+        "--- migrated constraints ---",
+        *constraint_rows,
         "",
     ]
     body = "\n".join(lines[8:])  # 去掉本脚本自己的 8 行头，交由 collect_evidence 统一加头

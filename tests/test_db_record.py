@@ -11,8 +11,9 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.modules.sai.models import SaiTask, task_type_of
+from app.modules.sai.prompts.errors import PromptVariableError
 from app.modules.sai.prompts.registry import PromptRegistry
-from app.modules.sai.recorder import record_call
+from app.modules.sai.recorder import MAX_VARIABLES_JSON_BYTES, record_call
 
 pytestmark = pytest.mark.db
 
@@ -133,3 +134,49 @@ def test_table_columns_from_migration(clean_db) -> None:
         "variables_json",
     }
     assert expected <= columns
+
+
+def test_variables_json_size_check_constraint_exists(clean_db) -> None:
+    with clean_db.connect() as conn:
+        clauses = [
+            row[0]
+            for row in conn.execute(
+                text(
+                    "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                    "WHERE conname = 'ck_sai_task_variables_json_size'"
+                )
+            )
+        ]
+    assert len(clauses) == 1
+    assert "8192" in clauses[0]
+    assert "octet_length" in clauses[0]
+
+
+def test_record_call_rejects_oversized_variables(clean_db, prom_root: Path) -> None:
+    """变量快照超 8KB 时拒绝写入：抛 PromptVariableError 且表内行数不变。"""
+    registry = PromptRegistry(prom_root)
+    big = "长" * (MAX_VARIABLES_JSON_BYTES)  # 每个汉字 3 字节，远超上限
+    rendered = registry.render(
+        "sai.lead.extract", {"raw_note": big, "source_channel": "转介绍"}
+    )
+    with clean_db.connect() as conn:
+        before = conn.execute(text("SELECT count(*) FROM sai_task")).scalar_one()
+    with Session(clean_db, expire_on_commit=False) as session:
+        with pytest.raises(PromptVariableError) as excinfo:
+            record_call(
+                session, rendered, org_id=ORG, site_id=SITE, created_by="tester-002"
+            )
+        session.rollback()
+    assert "超过上限" in str(excinfo.value)
+    with clean_db.connect() as conn:
+        after = conn.execute(text("SELECT count(*) FROM sai_task")).scalar_one()
+    assert before == after == 0
+
+
+def test_record_call_accepts_variables_within_limit(clean_db, prom_root: Path) -> None:
+    """正向对照：上限内的变量正常落库。"""
+    row = _render_and_record(clean_db, prom_root)
+    with clean_db.connect() as conn:
+        count = conn.execute(text("SELECT count(*) FROM sai_task")).scalar_one()
+    assert count == 1
+    assert row.variables_json["source_channel"] == "转介绍"

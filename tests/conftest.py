@@ -80,6 +80,12 @@ def migrated_engine(db_url: str) -> Engine:
     env["PYTHONPATH"] = str(PROJECT_ROOT)
     env["SAI_DATABASE_URL"] = db_url
     env["SAI_PROMPTS_ROOT"] = str(CATALOG_ROOT)
+    # 每次会话都从空 schema 由迁移重建，确保库里一定是 0001 的最新 DDL（含 CHECK 约束）。
+    reset = create_engine(db_url, future=True)
+    with reset.begin() as conn:
+        conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+    reset.dispose()
     result = subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=str(PROJECT_ROOT),

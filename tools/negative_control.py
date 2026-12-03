@@ -1,9 +1,11 @@
-"""反向对照：故意改坏三处实现，确认对应 AC 用例真的变红，再还原。
+"""反向对照：故意改坏五处实现，确认对应用例真的变红，再还原。
 
-三处改坏：
+五处改坏：
   1) lint 的约束段检查（collect_problems 里删掉 missing_constraints 循环）→ AC1 变红
   2) render 的白名单外变量判断（删掉 extra 分支）→ AC2 变红
   3) render 的 redacted 判断（删掉 unredacted 分支）→ AC3 变红
+  4) render 的封闭性断言（删掉 residual 分支）→ 可选变量不传的用例变红
+  5) recorder 的 8KB 尺寸上限（删掉超限抛错）→ 超限写库用例变红
 
 每个变异体只跑受影响的用例文件，跑完立即还原并重跑；输出全部落到 stdout。
 """
@@ -17,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "app" / "modules" / "sai" / "prompts" / "registry.py"
+RECORDER = ROOT / "app" / "modules" / "sai" / "recorder.py"
 
 AC1_OLD = (
     "        for key in missing_constraints(text):\n"
@@ -39,10 +42,30 @@ AC3_OLD = (
     "            )\n"
 )
 
-MUTATIONS: tuple[tuple[str, str, str], ...] = (
-    ("AC1 去掉约束段检查", AC1_OLD, "tests/test_lint_cli.py"),
-    ("AC2 去掉白名单外变量判断", AC2_OLD, "tests/test_render.py"),
-    ("AC3 去掉 redacted 判断", AC3_OLD, "tests/test_render.py"),
+CLOSED_WORLD_OLD = (
+    "        residual = variable_slots(rendered)\n"
+    "        if residual:\n"
+    "            raise PromptVariableError(\n"
+    '                f"{prompt_key} v{meta.version} 渲染后仍残留未替换变量槽："\n'
+    '                f"{_join(list(residual))}（可选变量也要么传值、要么在 meta.yaml 标 required: true）",\n'
+    "                variables=residual,\n"
+    "            )\n"
+)
+
+SIZE_LIMIT_OLD = (
+    "    if size > MAX_VARIABLES_JSON_BYTES:\n"
+    "        raise PromptVariableError(\n"
+    '            f"变量快照序列化后 {size} 字节，超过上限 {MAX_VARIABLES_JSON_BYTES}"\n'
+    '            "；请拆分任务或只在模板里引用必要变量"\n'
+    "        )\n"
+)
+
+MUTATIONS: tuple[tuple[str, Path, str, str], ...] = (
+    ("AC1 去掉约束段检查", REGISTRY, AC1_OLD, "tests/test_lint_cli.py"),
+    ("AC2 去掉白名单外变量判断", REGISTRY, AC2_OLD, "tests/test_render.py"),
+    ("AC3 去掉 redacted 判断", REGISTRY, AC3_OLD, "tests/test_render.py"),
+    ("封闭世界 去掉残留槽断言", REGISTRY, CLOSED_WORLD_OLD, "tests/test_render.py"),
+    ("尺寸上限 去掉 8KB 校验", RECORDER, SIZE_LIMIT_OLD, "tests/test_db_record.py"),
 )
 
 
@@ -71,19 +94,20 @@ def _pytest(target: str) -> int:
 
 
 def main() -> int:
-    source = REGISTRY.read_text(encoding="utf-8")
+    sources = {REGISTRY: REGISTRY.read_text(encoding="utf-8"), RECORDER: RECORDER.read_text(encoding="utf-8")}
     broken = 0
-    for title, old, target in MUTATIONS:
+    for title, path, old, target in MUTATIONS:
         print(f"=== MUTATION: {title} -> {target}")
+        source = sources[path]
         if old not in source:
             print("   SKIP：变异锚点未找到（实现已被改动）")
             broken += 1
             continue
         try:
-            REGISTRY.write_text(source.replace(old, "", 1), encoding="utf-8")
+            path.write_text(source.replace(old, "", 1), encoding="utf-8")
             mutated = _pytest(target)
         finally:
-            REGISTRY.write_text(source, encoding="utf-8")
+            path.write_text(source, encoding="utf-8")
         print(f"   mutated_exit={mutated} (expect non-zero)")
         restored = _pytest(target)
         print(f"   restored_exit={restored} (expect 0)")

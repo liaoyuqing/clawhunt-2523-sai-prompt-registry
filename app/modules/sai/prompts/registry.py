@@ -173,7 +173,8 @@ class PromptRegistry:
                 variables=unredacted,
             )
 
-        # 可选变量未传时保留变量槽原样，不静默替换成空串
+        # 封闭世界：渲染产物不允许残留任何 {{...}} 槽位；可选变量不传即视为调用方遗漏，
+        # 直接拒绝，而不是把槽位丢给模型（模型可能把 {{x}} 当待填字段或当字面数据写进 JSON）。
         rendered = VAR_SLOT.sub(
             lambda match: (
                 _as_text(variables[match.group(1)])
@@ -182,6 +183,15 @@ class PromptRegistry:
             ),
             raw,
         )
+
+        # 路径五：封闭性断言——渲染完必须一个槽都不剩
+        residual = variable_slots(rendered)
+        if residual:
+            raise PromptVariableError(
+                f"{prompt_key} v{meta.version} 渲染后仍残留未替换变量槽："
+                f"{_join(list(residual))}（可选变量也要么传值、要么在 meta.yaml 标 required: true）",
+                variables=residual,
+            )
         return RenderedPrompt(
             prompt_key=meta.prompt_key,
             version=meta.version,

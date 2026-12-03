@@ -53,6 +53,11 @@ def upgrade() -> None:
             nullable=False,
             server_default=sa.text("'{}'::jsonb"),
         ),
+        # 库层第二道闸：变量快照序列化后不得超过 8192 字节（应用层亦有同值校验）
+        sa.CheckConstraint(
+            "octet_length(variables_json::text) <= 8192",
+            name="ck_sai_task_variables_json_size",
+        ),
     )
     op.create_index("ix_sai_task_prompt_key", "sai_task", ["prompt_key"])
     op.create_index("ix_sai_task_task_type", "sai_task", ["task_type"])

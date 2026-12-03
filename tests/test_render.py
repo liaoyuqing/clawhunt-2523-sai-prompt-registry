@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from app.modules.sai.prompts.errors import PromptVariableError
-from app.modules.sai.prompts.registry import PromptRegistry
+from app.modules.sai.prompts.registry import PromptRegistry, variable_slots
 
 
 GOOD = {"raw_note": "会员企业 A 提到希望对接两家上游供应商", "source_channel": "线下活动"}
@@ -83,9 +83,21 @@ def test_optional_unredacted_variable_blocks_when_passed(prom_root: Path) -> Non
     assert "source_channel" in str(excinfo.value)
 
 
-def test_optional_variable_may_be_omitted(registry: PromptRegistry) -> None:
-    rendered = registry.render("sai.lead.extract", {"raw_note": "会员企业 B 询问政策"})
-    assert "{{source_channel}}" in rendered.text
+def test_render_rejects_residual_optional_slot(registry: PromptRegistry) -> None:
+    """封闭世界：可选变量不传时不能把 {{source_channel}} 槽位丢给模型，必须拒绝且不返回产物。"""
+    with pytest.raises(PromptVariableError) as excinfo:
+        registry.render("sai.lead.extract", {"raw_note": "会员企业 B 询问政策"})
+    assert excinfo.value.variables == ("source_channel",)
+    assert "source_channel" in str(excinfo.value)
+    assert "残留" in str(excinfo.value)
+
+
+def test_render_optional_slot_passed_leaves_no_slot(registry: PromptRegistry) -> None:
+    """正向对照：可选变量传了值，渲染成功且产物里一个槽都不剩。"""
+    rendered = registry.render(
+        "sai.lead.extract", {"raw_note": "会员企业 B 询问政策", "source_channel": "线下活动"}
+    )
+    assert variable_slots(rendered.text) == tuple()
 
 
 def test_render_returns_template_sha256(registry: PromptRegistry, prom_root: Path) -> None:
