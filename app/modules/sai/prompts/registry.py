@@ -15,6 +15,7 @@ from app.modules.sai.prompts.errors import (
     PromptVariableError,
 )
 from app.modules.sai.prompts.meta import PromptMeta, VariableSpec, parse_meta
+from app.modules.sai.prompts.safety import scan_sensitive
 
 VAR_SLOT = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 VERSION_DIR = re.compile(r"^v(\d+)$")
@@ -124,7 +125,7 @@ class PromptRegistry:
         variables: Mapping[str, Any],
         version: int | None = None,
     ) -> RenderedPrompt:
-        """按白名单渲染；四条拒绝路径全部抛 PromptVariableError。"""
+        """按白名单渲染；六条拒绝路径全部抛 PromptVariableError。"""
         meta = self.load(prompt_key, version)
         raw = meta.template_path.read_text(encoding="utf-8")
         declared = meta.variable_map()
@@ -192,6 +193,16 @@ class PromptRegistry:
                 f"{_join(list(residual))}（可选变量也要么传值、要么在 meta.yaml 标 required: true）",
                 variables=residual,
             )
+
+        # 路径六：运行期敏感值兜底——redacted 只是声明，配置写错时静态标记兜不住
+        for name, value in variables.items():
+            labels = scan_sensitive(_as_text(value))
+            if labels:
+                raise PromptVariableError(
+                    f"{prompt_key} v{meta.version} 变量 {name} 疑似含{_join(list(labels))}，"
+                    "拒绝渲染（脱敏标记只是声明，运行期必须再拦一次）",
+                    variables=(name,),
+                )
         return RenderedPrompt(
             prompt_key=meta.prompt_key,
             version=meta.version,

@@ -6,6 +6,7 @@
   3) render 的 redacted 判断（删掉 unredacted 分支）→ AC3 变红
   4) render 的封闭性断言（删掉 residual 分支）→ 可选变量不传的用例变红
   5) recorder 的 8KB 尺寸上限（删掉超限抛错）→ 超限写库用例变红
+  6) render 的运行期敏感值扫描（删掉路径六循环）→ 手机号/邮箱用例变红
 
 每个变异体只跑受影响的用例文件，跑完立即还原并重跑；输出全部落到 stdout。
 """
@@ -60,12 +61,24 @@ SIZE_LIMIT_OLD = (
     "        )\n"
 )
 
+SENSITIVE_OLD = (
+    "        for name, value in variables.items():\n"
+    "            labels = scan_sensitive(_as_text(value))\n"
+    "            if labels:\n"
+    "                raise PromptVariableError(\n"
+    '                    f"{prompt_key} v{meta.version} 变量 {name} 疑似含{_join(list(labels))}，"\n'
+    '                    "拒绝渲染（脱敏标记只是声明，运行期必须再拦一次）",\n'
+    "                    variables=(name,),\n"
+    "                )\n"
+)
+
 MUTATIONS: tuple[tuple[str, Path, str, str], ...] = (
     ("AC1 去掉约束段检查", REGISTRY, AC1_OLD, "tests/test_lint_cli.py"),
     ("AC2 去掉白名单外变量判断", REGISTRY, AC2_OLD, "tests/test_render.py"),
     ("AC3 去掉 redacted 判断", REGISTRY, AC3_OLD, "tests/test_render.py"),
     ("封闭世界 去掉残留槽断言", REGISTRY, CLOSED_WORLD_OLD, "tests/test_render.py"),
     ("尺寸上限 去掉 8KB 校验", RECORDER, SIZE_LIMIT_OLD, "tests/test_db_record.py"),
+    ("运行期敏感值 去掉路径六扫描", REGISTRY, SENSITIVE_OLD, "tests/test_render.py"),
 )
 
 

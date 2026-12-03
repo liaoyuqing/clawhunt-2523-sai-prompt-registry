@@ -1,4 +1,4 @@
-"""render：白名单、必填、未声明变量槽、未脱敏标记四条拒绝路径。"""
+"""render：白名单、必填、未声明变量槽、未脱敏标记、封闭世界、运行期敏感值六条拒绝路径。"""
 
 from __future__ import annotations
 
@@ -106,3 +106,32 @@ def test_render_returns_template_sha256(registry: PromptRegistry, prom_root: Pat
     rendered = registry.render("sai.lead.extract", GOOD)
     expected = hashlib.sha256((prom_root / "lead" / "v1" / "v1.md").read_bytes()).hexdigest()
     assert rendered.template_sha256 == expected
+
+
+def test_render_rejects_phone_number_value(registry: PromptRegistry) -> None:
+    """运行期兜底：meta.yaml 标了 redacted: true，实际值仍是手机号 → 拒绝，且消息不回显号码。"""
+    phone = "13800138000"
+    payload = {"raw_note": f"会员企业联系人 {phone}", "source_channel": "线下活动"}
+    with pytest.raises(PromptVariableError) as excinfo:
+        registry.render("sai.lead.extract", payload)
+    assert excinfo.value.variables == ("raw_note",)
+    assert "手机号" in str(excinfo.value)
+    assert phone not in str(excinfo.value)
+
+
+def test_render_rejects_email_value(registry: PromptRegistry) -> None:
+    payload = {"raw_note": "联系邮箱 buyer.team@example.com", "source_channel": "线下活动"}
+    with pytest.raises(PromptVariableError) as excinfo:
+        registry.render("sai.lead.extract", payload)
+    assert excinfo.value.variables == ("raw_note",)
+    assert "邮箱" in str(excinfo.value)
+    assert "buyer.team@example.com" not in str(excinfo.value)
+
+
+def test_render_accepts_plain_text_value(registry: PromptRegistry) -> None:
+    """正向对照：普通文本不含敏感形态时照常渲染。"""
+    rendered = registry.render(
+        "sai.lead.extract",
+        {"raw_note": "会员企业 A 洽谈仓储与干线运输合作", "source_channel": "线下活动"},
+    )
+    assert "仓储与干线运输合作" in rendered.text

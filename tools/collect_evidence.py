@@ -116,6 +116,10 @@ SUITES: dict[str, tuple[Step, ...]] = {
     "ac": (
         Step("AC state table", "ac-states.log", ("tools/check_ac.py",)),
     ),
+    "pg": (
+        Step("real PG16 jsonb::text cast and CHECK constraint evidence",
+             "pg-check-constraint.log", ("tools/pg_check_constraint.py",)),
+    ),
 }
 
 

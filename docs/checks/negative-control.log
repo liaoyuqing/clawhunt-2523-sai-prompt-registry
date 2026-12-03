@@ -1,34 +1,39 @@
 # negative control (break guard, expect red, restore)
-# recorded_at_utc: 2026-12-03T15:33:12Z
+# recorded_at_utc: 2026-12-03T18:09:51Z
 # command: C:\tmp\v2523\.venv\Scripts\python.exe tools/negative_control.py
 # cwd: C:\tmp\v2523\proj
 # exit_code: 0
 # python: 3.11.9
 
 === MUTATION: AC1 去掉约束段检查 -> tests/test_lint_cli.py
-   1 failed, 6 passed in 2.82s
+   1 failed, 6 passed in 6.56s
    mutated_exit=1 (expect non-zero)
-   7 passed in 3.23s
+   7 passed in 7.05s
    restored_exit=0 (expect 0)
 === MUTATION: AC2 去掉白名单外变量判断 -> tests/test_render.py
-   1 failed, 9 passed in 0.58s
+   1 failed, 12 passed in 1.60s
    mutated_exit=1 (expect non-zero)
-   10 passed in 0.32s
+   13 passed in 0.86s
    restored_exit=0 (expect 0)
 === MUTATION: AC3 去掉 redacted 判断 -> tests/test_render.py
-   2 failed, 8 passed in 0.40s
+   2 failed, 11 passed in 1.56s
    mutated_exit=1 (expect non-zero)
-   10 passed in 0.35s
+   13 passed in 2.21s
    restored_exit=0 (expect 0)
 === MUTATION: 封闭世界 去掉残留槽断言 -> tests/test_render.py
-   1 failed, 9 passed in 0.41s
+   1 failed, 12 passed in 1.17s
    mutated_exit=1 (expect non-zero)
-   10 passed in 0.36s
+   13 passed in 1.52s
    restored_exit=0 (expect 0)
 === MUTATION: 尺寸上限 去掉 8KB 校验 -> tests/test_db_record.py
-   1 failed, 10 passed in 8.98s
+   1 failed, 10 passed in 12.18s
    mutated_exit=1 (expect non-zero)
-   11 passed in 8.21s
+   11 passed in 10.07s
    restored_exit=0 (expect 0)
-NEGATIVE CONTROL OK mutations=5 broken=0
+=== MUTATION: 运行期敏感值 去掉路径六扫描 -> tests/test_render.py
+   2 failed, 11 passed in 1.31s
+   mutated_exit=1 (expect non-zero)
+   13 passed in 0.91s
+   restored_exit=0 (expect 0)
+NEGATIVE CONTROL OK mutations=6 broken=0
 

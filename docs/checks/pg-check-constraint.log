@@ -1,0 +1,13 @@
+# real PG16 jsonb::text cast and CHECK constraint evidence
+# recorded_at_utc: 2026-12-03T18:10:04Z
+# command: C:\tmp\v2523\.venv\Scripts\python.exe tools/pg_check_constraint.py
+# cwd: C:\tmp\v2523\proj
+# exit_code: 0
+# python: 3.11.9
+
+SELECT octet_length(('{"a":1}'::jsonb)::text) -> 8
+pg_constraint def -> CHECK ((octet_length((variables_json)::text) <= 8192))
+INSERT 9KB variables -> rejected (exit=1): CheckViolation ck_sai_task_variables_json_size
+INSERT small variables -> ok (status=INSERT 0 1), rows=1
+VERDICT OK
+
