@@ -114,10 +114,10 @@ with build_session_factory(engine)() as session:
 ## 测试
 
 ```bash
-# 不连库子集（44 条）
+# 不连库子集（46 条）
 python -m pytest -m "not db" -q
 
-# 全量（需真 PostgreSQL 16，52 条）
+# 全量（需真 PostgreSQL 16，54 条）
 python -m pytest -q
 ```
 
