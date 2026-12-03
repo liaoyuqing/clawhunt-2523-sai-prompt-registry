@@ -2,7 +2,32 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DB_ENV_KEYS = ("SAI_DATABASE_URL", "SAI_TEST_DATABASE_URL", "SAI_PROMPTS_ROOT")
+
+
+def _run_lint_clean_env(extra: list[str] | None = None) -> subprocess.CompletedProcess[str]:
+    """在完全没有 SAI_* 环境变量的子进程里跑真实 CLI。"""
+    env = {k: v for k, v in os.environ.items() if k not in DB_ENV_KEYS}
+    env["PYTHONPATH"] = str(PROJECT_ROOT)
+    env["PYTHONIOENCODING"] = "utf-8"
+    args = [sys.executable, "-m", "app.modules.sai.prompts", "lint"]
+    if extra:
+        args.extend(extra)
+    return subprocess.run(
+        args,
+        cwd=str(PROJECT_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+    )
 
 
 def test_lint_passes_on_catalog(run_lint) -> None:
@@ -60,3 +85,29 @@ def test_lint_reports_problem_count(run_lint, prom_root: Path) -> None:
     result = run_lint()
     assert result.returncode != 0
     assert "problems=" in result.stderr
+
+
+def test_lint_runs_without_any_database_env() -> None:
+    """AC1 的入口不能依赖数据库配置：三个 SAI_* 全清空、不给 --root 也要能跑绿。"""
+    result = _run_lint_clean_env()
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "LINT OK" in result.stdout
+    assert "ConfigError" not in result.stdout + result.stderr
+
+
+def test_lint_without_root_still_reports_bad_template() -> None:
+    """不设任何 SAI_* 时，默认目录里的坏模板依然要被判红并点名 change_note。"""
+    meta = PROJECT_ROOT / "prompts" / "sai" / "intent" / "v1" / "meta.yaml"
+    original = meta.read_text(encoding="utf-8")
+    try:
+        meta.write_text(
+            original.replace("change_note: 首次建立意向分级模板\n", ""),
+            encoding="utf-8",
+        )
+        result = _run_lint_clean_env()
+    finally:
+        meta.write_text(original, encoding="utf-8")
+    assert result.returncode != 0
+    combined = result.stdout + result.stderr
+    assert "change_note" in combined
+    assert "ConfigError" not in combined

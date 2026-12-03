@@ -1,10 +1,10 @@
 # nodb subset (pytest -m "not db")
-# recorded_at_utc: 2026-12-03T12:40:34Z
+# recorded_at_utc: 2026-12-03T13:56:33Z
 # command: C:\tmp\v2523\.venv\Scripts\python.exe -m pytest -m not db -q
 # cwd: C:\tmp\v2523\proj
 # exit_code: 0
 # python: 3.11.9
 
-............................................                             [100%]
-44 passed, 8 deselected in 5.41s
+..............................................                           [100%]
+46 passed, 8 deselected in 5.62s
 

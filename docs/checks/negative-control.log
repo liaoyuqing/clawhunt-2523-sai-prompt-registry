@@ -1,24 +1,24 @@
 # negative control (break guard, expect red, restore)
-# recorded_at_utc: 2026-12-03T12:40:58Z
+# recorded_at_utc: 2026-12-03T13:57:01Z
 # command: C:\tmp\v2523\.venv\Scripts\python.exe tools/negative_control.py
 # cwd: C:\tmp\v2523\proj
 # exit_code: 0
 # python: 3.11.9
 
 === MUTATION: AC1 去掉约束段检查 -> tests/test_lint_cli.py
-   1 failed, 4 passed in 3.17s
+   1 failed, 6 passed in 3.72s
    mutated_exit=1 (expect non-zero)
-   5 passed in 2.59s
+   7 passed in 3.20s
    restored_exit=0 (expect 0)
 === MUTATION: AC2 去掉白名单外变量判断 -> tests/test_render.py
-   1 failed, 8 passed in 0.58s
+   1 failed, 8 passed in 0.68s
    mutated_exit=1 (expect non-zero)
-   9 passed in 0.37s
+   9 passed in 0.38s
    restored_exit=0 (expect 0)
 === MUTATION: AC3 去掉 redacted 判断 -> tests/test_render.py
    2 failed, 7 passed in 0.46s
    mutated_exit=1 (expect non-zero)
-   9 passed in 0.40s
+   9 passed in 0.38s
    restored_exit=0 (expect 0)
 NEGATIVE CONTROL OK mutations=3 broken=0
 

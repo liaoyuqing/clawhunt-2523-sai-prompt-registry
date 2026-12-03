@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from app.core.config import Settings
+from app.core.config import prompts_root_from_env
 from app.modules.sai.prompts.registry import PromptRegistry, collect_problems
 
 
@@ -17,15 +17,19 @@ def build_parser() -> argparse.ArgumentParser:
     lint.add_argument(
         "--root",
         default=None,
-        help="模板根目录；缺省读环境变量 SAI_PROMPTS_ROOT",
+        help="模板根目录；缺省读 SAI_PROMPTS_ROOT，再缺省用仓库内 prompts/sai",
     )
     return parser
 
 
 def resolve_root(explicit: str | None) -> Path:
+    """只解析模板目录：--root > SAI_PROMPTS_ROOT > 仓库内 prompts/sai。
+
+    lint 是纯文件校验，不读任何数据库配置；数据库环境变量只在写 sai_task 的路径上必需。
+    """
     if explicit:
         return Path(explicit)
-    return Settings.from_env().prompts_root
+    return prompts_root_from_env()
 
 
 def lint(root: Path) -> int:

@@ -18,18 +18,26 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKS = ROOT / "docs" / "checks"
 
 
+SAI_ENV_KEYS = ("SAI_DATABASE_URL", "SAI_TEST_DATABASE_URL", "SAI_PROMPTS_ROOT")
+
+
 @dataclass(frozen=True)
 class Step:
     name: str
     log: str
     args: tuple[str, ...]
+    clean_sai_env: bool = False
 
 
-def _env() -> dict[str, str]:
+def _env(clean_sai_env: bool = False) -> dict[str, str]:
     env = dict(os.environ)
+    if clean_sai_env:
+        for key in SAI_ENV_KEYS:
+            env.pop(key, None)
+    else:
+        env.setdefault("SAI_PROMPTS_ROOT", str(ROOT / "prompts" / "sai"))
     env.setdefault("PYTHONPATH", str(ROOT))
     env["PYTHONIOENCODING"] = "utf-8"
-    env.setdefault("SAI_PROMPTS_ROOT", str(ROOT / "prompts" / "sai"))
     return env
 
 
@@ -57,7 +65,7 @@ def run_step(step: Step) -> int:
     completed = subprocess.run(
         [sys.executable, *step.args],
         cwd=str(ROOT),
-        env=_env(),
+        env=_env(step.clean_sai_env),
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -88,7 +96,12 @@ SUITES: dict[str, tuple[Step, ...]] = {
         Step("alembic current", "alembic-current.log", ("-m", "alembic", "current")),
     ),
     "lint": (
-        Step("catalog lint", "lint-ok.log", ("-m", "app.modules.sai.prompts", "lint")),
+        Step(
+            "catalog lint (no SAI_* env at all, no --root)",
+            "lint-ok.log",
+            ("-m", "app.modules.sai.prompts", "lint"),
+            clean_sai_env=True,
+        ),
     ),
     "negative": (
         Step("negative control (break guard, expect red, restore)", "negative-control.log",

@@ -12,7 +12,8 @@ from sqlalchemy.engine import make_url
 from app.core.errors import ConfigError
 
 REQUIRED_DB_ENV = "SAI_DATABASE_URL"
-REQUIRED_PROMPTS_ENV = "SAI_PROMPTS_ROOT"
+PROMPTS_ROOT_ENV = "SAI_PROMPTS_ROOT"
+REQUIRED_PROMPTS_ENV = PROMPTS_ROOT_ENV          # 兼容旧调用点的别名
 REQUIRED_TEST_DB_ENV = "SAI_TEST_DATABASE_URL"
 
 
@@ -29,6 +30,27 @@ def _require_postgres(url: str, key: str) -> str:
     if not url.startswith("postgresql+"):
         raise ConfigError(f"{key} 必须使用 postgresql+ 方言（PostgreSQL 16），当前值不是）")
     return url
+
+
+def prompts_root_from_env(source: Mapping[str, str] | None = None) -> Path:
+    """只解析模板根目录，不触碰任何数据库配置。
+
+    优先级：调用方显式传入的路径 > 环境变量 SAI_PROMPTS_ROOT > 仓库内 prompts/sai。
+    lint 是纯文件校验，绝不因为缺少数据库地址而拒绝运行。
+    """
+    src = os.environ if source is None else source
+    raw = src.get(PROMPTS_ROOT_ENV)
+    if raw is not None and str(raw).strip() == "":
+        raise ConfigError(f"{PROMPTS_ROOT_ENV} 不能是空白串；需要默认目录请直接 unset 该变量")
+    if raw:
+        base = Path(str(raw).strip()).expanduser()
+    else:
+        base = Path(__file__).resolve().parents[2] / "prompts" / "sai"
+    if not base.is_dir():
+        raise ConfigError(
+            f"模板根目录不存在：{base}（可用 --root 或 {PROMPTS_ROOT_ENV} 指定）"
+        )
+    return base
 
 
 @dataclass(frozen=True)
