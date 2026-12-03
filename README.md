@@ -8,7 +8,7 @@
 
 ```
 app/
-  core/            config（全必填，缺失即 ConfigError）与 db
+  core/            config（DB 项必填缺失即 ConfigError；模板目录可回落）与 db
   modules/sai/
     models.py      SaiTask 映射（sai_task 表）
     recorder.py    渲染结果落库
@@ -17,11 +17,11 @@ app/
       meta.py      meta.yaml 解析与校验
       constraints.py 五条系统约束的可检文本
       errors.py    PromptVariableError 等异常
-      __main__.py  python -m app.modules.sai.prompts lint
+      __main__.py  python -m app.modules.sai.prompts lint（纯文件校验，不读 DB 配置）
 prompts/sai/<task_type>/v<n>/{v<n>.md, meta.yaml}   7 类任务 × 1 个版本
-schemas/sai/<task_type>.schema.json                meta.yaml 的 schema_ref 指向
+schemas/sai/<语义>.schema.json                     meta.yaml 的 schema_ref 指向
 alembic/                                           迁移 0001_create_sai_task
-tests/                                             52 条用例（其中 8 条标 db）
+tests/                                             54 条用例（其中 8 条标 db）
 tools/                                             collect_evidence / negative_control / check_ac
 docs/checks/                                       真实运行日志
 ```
@@ -36,17 +36,18 @@ docs/checks/                                       真实运行日志
 - PostgreSQL 16（`gen_random_uuid()` 由 16 的内核提供，不依赖 pgcrypto 扩展）
 - 依赖见 `requirements.txt`
 
-## 配置（全部必填）
+## 配置（DB 项必填，模板目录可回落）
 
 | 环境变量 | 必填 | 说明 |
 | --- | --- | --- |
 | `SAI_DATABASE_URL` | 是 | 业务库连接串，必须是 `postgresql+` 方言 |
-| `SAI_PROMPTS_ROOT` | 是 | 模板根目录 |
 | `SAI_TEST_DATABASE_URL` | 是（仅测试） | 测试库，库名必须以 `_test` 结尾 |
+| `SAI_PROMPTS_ROOT` | 否 | 模板根目录；不设时由 `prompts_root_from_env()` 回落到仓库内 `prompts/sai` |
 
-本单需求未给出任何默认值，因此三项一律必填：缺失、空白串或非 `postgresql+` 方言都会抛
-`ConfigError` 并拒绝启动（`app/core/config.py`）。仓库只有 `.env.example`，`.env` 已进
-`.gitignore`。
+需求未给数据库连接串任何默认值，故两项 DB 配置一律必填：缺失、空白串或非 `postgresql+`
+方言都会抛 `ConfigError` 并拒绝启动（`app/core/config.py`）。模板目录不是数据库配置，
+`lint` 只走 `prompts_root_from_env()`，因此干净 clone 后零环境变量即可执行模板体检。
+仓库只有 `.env.example`，`.env` 已进 `.gitignore`。
 
 ## 安装
 
@@ -60,7 +61,6 @@ pip install -r requirements.txt
 
 ```bash
 export SAI_DATABASE_URL=...        # PowerShell 用 $env:SAI_DATABASE_URL=...
-export SAI_PROMPTS_ROOT=prompts/sai
 python -m alembic upgrade head
 ```
 

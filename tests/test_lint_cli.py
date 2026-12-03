@@ -88,7 +88,7 @@ def test_lint_reports_problem_count(run_lint, prom_root: Path) -> None:
 
 
 def test_lint_runs_without_any_database_env() -> None:
-    """AC1 的入口不能依赖数据库配置：三个 SAI_* 全清空、不给 --root 也要能跑绿。"""
+    """AC1 入口不依赖数据库配置：三个 SAI_* 全清空、不给 --root 也要跑绿。"""
     result = _run_lint_clean_env()
     assert result.returncode == 0, result.stdout + result.stderr
     assert "LINT OK" in result.stdout

@@ -36,6 +36,11 @@ def _env(clean_sai_env: bool = False) -> dict[str, str]:
             env.pop(key, None)
     else:
         env.setdefault("SAI_PROMPTS_ROOT", str(ROOT / "prompts" / "sai"))
+        # 数据库连接串只从调用方环境注入（SAI_EVIDENCE_DB_URL），不落仓库
+        db_url = env.get("SAI_EVIDENCE_DB_URL")
+        if db_url:
+            env.setdefault("SAI_DATABASE_URL", db_url)
+            env.setdefault("SAI_TEST_DATABASE_URL", db_url)
     env.setdefault("PYTHONPATH", str(ROOT))
     env["PYTHONIOENCODING"] = "utf-8"
     return env

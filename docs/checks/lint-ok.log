@@ -1,5 +1,5 @@
 # catalog lint (no SAI_* env at all, no --root)
-# recorded_at_utc: 2026-12-03T13:56:49Z
+# recorded_at_utc: 2026-12-03T14:19:53Z
 # command: C:\tmp\v2523\.venv\Scripts\python.exe -m app.modules.sai.prompts lint
 # cwd: C:\tmp\v2523\proj
 # exit_code: 0
