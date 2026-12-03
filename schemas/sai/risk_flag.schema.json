@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "风险提示输出",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "risk_items": {"type": "array", "items": {"type": "string"}},
+    "severity": {"type": ["string", "null"]},
+    "source_ref": {"type": ["string", "null"]},
+    "reasons": {"type": "array", "items": {"type": "string"}, "description": "无法判断的字段与原因"}
+  },
+  "required": ["risk_items", "severity", "source_ref", "reasons"]
+}

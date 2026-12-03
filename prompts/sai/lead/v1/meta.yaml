@@ -1,0 +1,15 @@
+prompt_key: sai.lead.extract
+version: 1
+schema_ref: schemas/sai/lead_extract.schema.json
+variables:
+  - name: raw_note
+    required: true
+    redacted: true
+  - name: source_channel
+    required: false
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立招商线索抽取模板
+active: true

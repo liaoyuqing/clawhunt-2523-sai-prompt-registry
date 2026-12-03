@@ -1,0 +1,13 @@
+# alembic current
+# recorded_at_utc: 2026-12-03T12:32:12Z
+# command: C:\tmp\v2523\.venv\Scripts\python.exe -m alembic current
+# cwd: C:\tmp\v2523\proj
+# exit_code: 0
+# python: 3.11.9
+
+0001_create_sai_task (head)
+
+--- stderr ---
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+

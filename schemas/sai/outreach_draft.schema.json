@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "触达话术草稿输出",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "channel": {"type": ["string", "null"]},
+    "draft_text": {"type": ["string", "null"]},
+    "talking_points": {"type": "array", "items": {"type": "string"}},
+    "source_ref": {"type": ["string", "null"]},
+    "reasons": {"type": "array", "items": {"type": "string"}, "description": "无法判断的字段与原因"}
+  },
+  "required": ["channel", "draft_text", "talking_points", "source_ref", "reasons"]
+}

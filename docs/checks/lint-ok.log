@@ -1,0 +1,9 @@
+# catalog lint
+# recorded_at_utc: 2026-12-03T12:40:28Z
+# command: C:\tmp\v2523\.venv\Scripts\python.exe -m app.modules.sai.prompts lint
+# cwd: C:\tmp\v2523\proj
+# exit_code: 0
+# python: 3.11.9
+
+LINT OK root=C:\tmp\v2523\proj\prompts\sai
+

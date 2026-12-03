@@ -1,0 +1,15 @@
+prompt_key: sai.summary.meeting
+version: 1
+schema_ref: schemas/sai/meeting_summary.schema.json
+variables:
+  - name: meeting_notes
+    required: true
+    redacted: true
+  - name: attendee_roles
+    required: false
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立会面纪要摘要模板
+active: true

@@ -1,0 +1,15 @@
+prompt_key: sai.intent.classify
+version: 1
+schema_ref: schemas/sai/intent_classify.schema.json
+variables:
+  - name: dialog_digest
+    required: true
+    redacted: true
+  - name: stage_hint
+    required: false
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立意向分级模板
+active: true

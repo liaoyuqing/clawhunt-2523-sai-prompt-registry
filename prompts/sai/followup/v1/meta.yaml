@@ -1,0 +1,15 @@
+prompt_key: sai.followup.plan
+version: 1
+schema_ref: schemas/sai/followup_plan.schema.json
+variables:
+  - name: last_touch
+    required: true
+    redacted: true
+  - name: open_items
+    required: true
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立跟进计划模板
+active: true

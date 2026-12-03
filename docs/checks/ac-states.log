@@ -1,0 +1,15 @@
+# AC state table
+# recorded_at_utc: 2026-12-03T12:41:02Z
+# command: C:\tmp\v2523\.venv\Scripts\python.exe tools/check_ac.py
+# cwd: C:\tmp\v2523\proj
+# exit_code: 0
+# python: 3.11.9
+
+PASS | AC1 | lint 坏模板退出码用例（pytest tests/test_lint_cli.py） | 期望=returncode=0 | 实测=returncode=0 | docs/checks/pytest-full.log
+PASS | AC1 | pytest 末行 | 期望=all lint cases passed | 实测=all lint cases passed | docs/checks/pytest-full.log
+PASS | AC2 | 白名单外变量直调 render | 期望=PromptVariableError | 实测=PromptVariableError | docs/checks/pytest-full.log
+PASS | AC3 | 目录内 redacted=false 变量数 | 期望=0 | 实测=0 | prompts/sai/*/v1/meta.yaml
+PASS | AC4 | SELECT 三项齐全 | 期望=sai.lead.extract/1/64位 | 实测=sai.lead.extract/1/64位 | docs/checks/pytest-full.log
+PASS | AC4 | template_sha256 与独立重算一致 | 期望=equal | 实测=equal | docs/checks/pytest-full.log
+AC CHECK PASS rows=6 failed=0
+

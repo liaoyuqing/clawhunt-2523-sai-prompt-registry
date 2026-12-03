@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "招商线索抽取输出",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lead_name": {"type": ["string", "null"]},
+    "industry": {"type": ["string", "null"]},
+    "need_summary": {"type": ["string", "null"]},
+    "source_ref": {"type": ["string", "null"]},
+    "reasons": {"type": "array", "items": {"type": "string"}, "description": "无法判断的字段与原因"}
+  },
+  "required": ["lead_name", "industry", "need_summary", "source_ref", "reasons"]
+}

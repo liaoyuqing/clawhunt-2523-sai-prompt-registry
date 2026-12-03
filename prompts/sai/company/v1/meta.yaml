@@ -1,0 +1,15 @@
+prompt_key: sai.company.profile
+version: 1
+schema_ref: schemas/sai/company_profile.schema.json
+variables:
+  - name: company_facts
+    required: true
+    redacted: true
+  - name: industry_hint
+    required: false
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立企业画像摘要模板
+active: true

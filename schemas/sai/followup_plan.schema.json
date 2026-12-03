@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "跟进计划输出",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "next_action": {"type": ["string", "null"]},
+    "owner_role": {"type": ["string", "null"]},
+    "due_hint": {"type": ["string", "null"]},
+    "source_ref": {"type": ["string", "null"]},
+    "reasons": {"type": "array", "items": {"type": "string"}, "description": "无法判断的字段与原因"}
+  },
+  "required": ["next_action", "owner_role", "due_hint", "source_ref", "reasons"]
+}

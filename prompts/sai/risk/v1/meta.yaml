@@ -1,0 +1,15 @@
+prompt_key: sai.risk.flag
+version: 1
+schema_ref: schemas/sai/risk_flag.schema.json
+variables:
+  - name: case_facts
+    required: true
+    redacted: true
+  - name: policy_digest
+    required: false
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立风险提示模板
+active: true

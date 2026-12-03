@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "意向分级输出",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "intent_level": {"type": ["string", "null"]},
+    "evidence": {"type": ["string", "null"]},
+    "source_ref": {"type": ["string", "null"]},
+    "reasons": {"type": "array", "items": {"type": "string"}, "description": "无法判断的字段与原因"}
+  },
+  "required": ["intent_level", "evidence", "source_ref", "reasons"]
+}

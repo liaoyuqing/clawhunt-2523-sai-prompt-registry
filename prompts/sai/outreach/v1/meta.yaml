@@ -1,0 +1,18 @@
+prompt_key: sai.outreach.draft
+version: 1
+schema_ref: schemas/sai/outreach_draft.schema.json
+variables:
+  - name: member_profile
+    required: true
+    redacted: true
+  - name: channel
+    required: true
+    redacted: true
+  - name: tone_hint
+    required: false
+    redacted: true
+models:
+  - qwen2.5-72b-instruct
+  - glm-4-plus
+change_note: 首次建立触达话术草稿模板
+active: true
