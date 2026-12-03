@@ -21,7 +21,7 @@ app/
 prompts/sai/<task_type>/v<n>/{v<n>.md, meta.yaml}   7 类任务 × 1 个版本
 schemas/sai/<语义>.schema.json                     meta.yaml 的 schema_ref 指向
 alembic/                                           迁移 0001_create_sai_task
-tests/                                             55 条用例（其中 8 条标 db）
+tests/                                             59 条用例（其中 11 条标 db）
 tools/                                             collect_evidence / negative_control / check_ac
 docs/checks/                                       真实运行日志
 ```
@@ -104,22 +104,32 @@ with build_session_factory(engine)() as session:
 `rendered.template_sha256` 即 `sha256(模板文件字节)`，与落库的 `sai_task.template_sha256`
 完全一致。
 
-## 渲染门禁（四条拒绝路径，全部 `PromptVariableError`）
+## 渲染门禁（五条拒绝路径，全部 `PromptVariableError`）
 
 1. 模板里出现 `meta.yaml` 未声明的变量槽；
 2. 调用方传入 `meta.yaml` 未声明的变量；
 3. 缺少 `required: true` 的变量；
 4. 参与渲染的变量在 `meta.yaml` 里没有 `redacted: true`。
+5. 渲染后仍残留 `{{...}}` 槽位（封闭世界：可选变量不传即视为调用方遗漏，直接拒绝，
+   而不是把槽位留给模型——模型可能把它当待填字段或字面数据写进 JSON）。
 
 第 4 条是需求原文的硬要求：调用方必须先声明该变量承载的是脱敏值，否则拒绝渲染。
+第 5 条保证渲染产物是封闭世界；因此可选变量要么传值，要么在 `meta.yaml` 标 `required: true`。
+
+## 变量快照尺寸上限
+
+`recorder.serialize_variables()` 把变量快照 `json.dumps(ensure_ascii=False)` 后按 UTF-8 字节计数，
+超过 `MAX_VARIABLES_JSON_BYTES = 8192` 直接抛 `PromptVariableError` 且不写库；
+`sai_task` 表另有 `CHECK octet_length(variables_json::text) <= 8192`
+（`ck_sai_task_variables_json_size`）作为库层第二道闸。
 
 ## 测试
 
 ```bash
-# 不连库子集（47 条）
+# 不连库子集（48 条）
 python -m pytest -m "not db" -q
 
-# 全量（需真 PostgreSQL 16，55 条）
+# 全量（需真 PostgreSQL 16，59 条）
 python -m pytest -q
 ```
 
@@ -128,7 +138,8 @@ python -m pytest -q
 ## 证据与自检脚本
 
 - `python tools/collect_evidence.py --suite all`：跑固定命令序列，把真实输出写进 `docs/checks/`。
-- `python tools/negative_control.py`：把三处守卫各改坏一次，确认对应用例变红，再还原确认全绿。
+- `python tools/negative_control.py`：把五处守卫（约束段、白名单、redacted、封闭性、8KB 上限）
+  各改坏一次，确认对应用例变红，再还原确认全绿。
 - `python tools/check_ac.py`：把 4 条 AC 跑成 PASS/FAIL 表，落 `docs/checks/ac-states.log`。
 - `python tools/demo_lint_failure.py`：在临时副本上做两处破坏（缺 `change_note`、缺约束第 3 条），
   记录两次真实非零退出与点名输出，落 `docs/checks/lint-failure.log`。
