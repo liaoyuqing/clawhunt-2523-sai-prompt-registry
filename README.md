@@ -128,6 +128,8 @@ python -m pytest -q
 - `python tools/collect_evidence.py --suite all`：跑固定命令序列，把真实输出写进 `docs/checks/`。
 - `python tools/negative_control.py`：把三处守卫各改坏一次，确认对应用例变红，再还原确认全绿。
 - `python tools/check_ac.py`：把 4 条 AC 跑成 PASS/FAIL 表，落 `docs/checks/ac-states.log`。
+- `python tools/demo_lint_failure.py`：在临时副本上做两处破坏（缺 `change_note`、缺约束第 3 条），
+  记录两次真实非零退出与点名输出，落 `docs/checks/lint-failure.log`。
 
 ## 对接点（本单无外部依赖）
 

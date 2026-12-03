@@ -1,0 +1,25 @@
+# lint failure evidence
+# recorded_at_utc: 2026-12-03T13:18:11Z
+# command: python -m app.modules.sai.prompts lint --root <broken-catalog>
+# cwd: C:\tmp\v2523\proj
+# python: 3.11.9
+
+=== SCENARIO: 删除 intent/v1/meta.yaml 的 change_note 字段
+root: C:\tmp\v2523\lintdemo-meta
+exit_code: 1 (expect non-zero)
+--- stdout ---
+(empty)
+--- stderr ---
+META C:\tmp\v2523\lintdemo-meta\intent\v1\meta.yaml 缺少必填字段 change_note
+LINT FAILED problems=1 root=C:\tmp\v2523\lintdemo-meta
+
+=== SCENARIO: 删除 risk/v1/v1.md 的系统约束第 3 条
+root: C:\tmp\v2523\lintdemo-constraint
+exit_code: 1 (expect non-zero)
+--- stdout ---
+(empty)
+--- stderr ---
+CONSTRAINT C:\tmp\v2523\lintdemo-constraint\risk\v1\v1.md 缺少约束条目 no_amount
+LINT FAILED problems=1 root=C:\tmp\v2523\lintdemo-constraint
+
+LINT FAILURE DEMO OK scenarios=2 all_non_zero=true
